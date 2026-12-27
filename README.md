@@ -64,6 +64,16 @@ RSS feed:
 autopost atom https://example.com/feed.xml
 ```
 
+To add the same tags on every run, pass `--tags` after the feed URL. Use tag
+names without the leading `#`, just as with `manual`.
+
+```bash
+autopost atom https://example.com/feed.xml --tags BlogPost visRSS
+```
+
+The entry's own tags come first. If it already has `BlogPost`, only `visRSS`
+is appended. An entry without tags gets both.
+
 In both cases, you can pass `--dry-run` to see what `autopost` *would* post
 instead of actually doing it:
 

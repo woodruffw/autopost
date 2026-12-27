@@ -64,14 +64,6 @@ def _parser() -> argparse.ArgumentParser:
     manual.add_argument(
         "--url", metavar="URL", help="the URL to include in the post", required=True
     )
-    manual.add_argument(
-        "--tags",
-        metavar="TAGS",
-        help="content tags to include in the post",
-        required=False,
-        nargs="*",
-        default=[],
-    )
     manual.add_argument("content", metavar="CONTENT", help="the post body")
 
     atom = subcommands.add_parser(
@@ -86,6 +78,15 @@ def _parser() -> argparse.ArgumentParser:
         type=str,
     )
 
+    for command in (manual, atom):
+        command.add_argument(
+            "--tags",
+            metavar="TAGS",
+            help="content tags to include in the post",
+            nargs="*",
+            default=[],
+        )
+
     return parser
 
 
@@ -98,8 +99,11 @@ def _get_post(args: argparse.Namespace) -> Iterator[tuple[str, str, list[str]]]:
         if not feed.entries:
             raise ValueError("feed is missing entries")
         latest = feed.entries[0]
-        tags = latest.get("tags", [])
-        yield latest.title, latest.link, [t["term"] for t in tags]
+        tags = [t["term"] for t in latest.get("tags", [])]
+        for tag in args.tags:
+            if tag not in tags:
+                tags.append(tag)
+        yield latest.title, latest.link, tags
     else:
         logger.error("unreachable")
         sys.exit(1)
